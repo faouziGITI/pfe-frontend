@@ -1,1 +1,62 @@
 @import "tailwindcss";
+
+/* 1. Tailwind v4 custom animation */
+@theme {
+  --animate-fadeIn: fadeIn 0.5s ease-out;
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* 2. Remove arrows/spinners from number inputs (Chrome, Safari, Edge, Firefox) */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* 3. Sliding blocks intro animation */
+.transition-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.block {
+  flex: 1;
+  height: 100%;
+  background: #0a0a0a;
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.logo-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #0a0a0a;
+  pointer-events: none;
+}

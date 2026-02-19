@@ -1,19 +1,42 @@
 import { useState } from 'react';
 
-export default function Auth({ onLogin }) {
-  // 1. Toggles between the Login and Sign Up views
-  const [isLogin, setIsLogin] = useState(true);
+// List of temporary email domains to block
+const TEMP_DOMAINS = [
+  'mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.org',
+  'throwawaymail.com', 'yopmail.com', 'sharklasers.com', 'getnada.com',
+  'maildrop.cc', 'fakeinbox.com', 'tempmail.net', 'dispostable.com',
+  'mail-temporary.com', 'temp-mail.org', 'guerrillamail.net'
+];
 
-  // 2. This function runs when the user clicks "SIGN IN" or "CREATE ACCOUNT"
+export default function Auth({ onLogin }) {
+  const [isLogin, setIsLogin] = useState(true);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
   const handleSubmit = (e) => {
-    e.preventDefault(); // Prevents the browser from refreshing
-    onLogin();          // This sends a signal back to App.jsx to log in!
+    e.preventDefault();
+
+    // 1. EXTRACT DOMAIN
+    const emailDomain = email.split('@')[1]?.toLowerCase();
+
+    // 2. CHECK FOR TEMP EMAIL
+    if (TEMP_DOMAINS.includes(emailDomain)) {
+      alert('❌ Please use a real email address. Temporary mail services are not allowed.');
+      return; // Stop here! Do not log in.
+    }
+
+    // 3. IF VALID, PROCEED
+    console.log(`✅ Valid email: ${email}`);
+    // Here you would eventually call your backend API
+    // For now, we simulate a successful login:
+    onLogin({ name: fullName || 'User', email }); 
   };
 
   return (
     <div className="p-8 bg-white/10 backdrop-blur-xl rounded-3xl border border-white/20 shadow-2xl w-full max-w-md">
       
-      {/* Header Section */}
+      {/* Header */}
       <div className="text-center mb-8">
         <h2 className="text-4xl font-extrabold text-white tracking-tight">
           {isLogin ? 'Nutri Login' : 'Join the Market'}
@@ -23,16 +46,17 @@ export default function Auth({ onLogin }) {
         </p>
       </div>
 
-      {/* Form Section */}
+      {/* Form */}
       <form className="space-y-5" onSubmit={handleSubmit}>
         
-        {/* Only show Full Name during Sign Up */}
         {!isLogin && (
           <div className="space-y-1">
             <label className="text-xs font-bold text-green-400 uppercase ml-1">Full Name</label>
             <input 
               type="text" 
-              required 
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
               className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:ring-2 focus:ring-green-400 transition-all" 
               placeholder="Enter name" 
             />
@@ -43,7 +67,9 @@ export default function Auth({ onLogin }) {
           <label className="text-xs font-bold text-green-400 uppercase ml-1">Email Address</label>
           <input 
             type="email" 
-            required 
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:ring-2 focus:ring-green-400 transition-all" 
             placeholder="name@email.com" 
           />
@@ -53,7 +79,9 @@ export default function Auth({ onLogin }) {
           <label className="text-xs font-bold text-green-400 uppercase ml-1">Password</label>
           <input 
             type="password" 
-            required 
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:ring-2 focus:ring-green-400 transition-all" 
             placeholder="••••••••" 
           />
@@ -67,7 +95,7 @@ export default function Auth({ onLogin }) {
         </button>
       </form>
 
-      {/* Footer / Toggle Section */}
+      {/* Toggle Button */}
       <div className="mt-8 text-center">
         <button 
           type="button"
